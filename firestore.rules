@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Transactions Collection ---
+    match /transactions/{transactionId} {
+      // Allowing public access for this version since login is removed
+      // Using a constant userID 'public-user-v1' to segregate data if needed later
+      allow read: if resource.data.userId == 'public-user-v1';
+
+      allow create: if isValidTransaction(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1'
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if resource.data.userId == 'public-user-v1'
+        && isValidTransaction(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amount', 'category', 'note', 'date'])
+        );
+
+      allow delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Laborers Collection ---
+    match /laborers/{laborerId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidLaborer(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1';
+      allow update: if resource.data.userId == 'public-user-v1'
+        && isValidLaborer(request.resource.data)
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Labor Records Collection ---
+    match /labor_records/{recordId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidLaborRecord(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1'
+        && request.resource.data.createdAt == request.time;
+      allow update: if resource.data.userId == 'public-user-v1'
+        && isValidLaborRecord(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Rental Customers Collection ---
+    match /rental_customers/{customerId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidRentalCustomer(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1';
+      allow update, delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Rental Trips Collection ---
+    match /rental_trips/{tripId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidRentalTrip(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1'
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Tenants Collection ---
+    match /tenants/{tenantId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidTenant(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1';
+      allow update, delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Rent Records Collection ---
+    match /rent_records/{recordId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidRentRecord(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1';
+      allow update, delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Installments Collection ---
+    match /installments/{installmentId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidInstallment(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1';
+      allow update, delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    // --- Installment Payments Collection ---
+    match /installment_payments/{paymentId} {
+      allow read, list: if resource.data.userId == 'public-user-v1';
+      allow create: if isValidInstallmentPayment(request.resource.data)
+        && request.resource.data.userId == 'public-user-v1';
+      allow update, delete: if resource.data.userId == 'public-user-v1';
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['amount', 'type', 'category', 'date', 'userId', 'createdAt'])
+        && data.keys().size() >= 6
+        && data.amount is number
+        && data.type in ['income', 'expense']
+        && data.category is string
+        && data.userId is string
+        && data.date is string;
+    }
+
+    function isValidLaborer(data) {
+      return data.keys().hasAll(['name', 'dailyRate', 'userId'])
+        && data.name is string
+        && data.dailyRate is number
+        && data.userId is string && data.userId == 'public-user-v1';
+    }
+
+    function isValidLaborRecord(data) {
+      return data.keys().hasAll(['laborerId', 'date', 'userId', 'createdAt'])
+        && data.laborerId is string
+        && data.date is string
+        && data.userId is string && data.userId == 'public-user-v1';
+    }
+
+    function isValidRentalCustomer(data) {
+      return data.keys().hasAll(['name', 'userId'])
+        && data.name is string
+        && data.userId == 'public-user-v1';
+    }
+
+    function isValidRentalTrip(data) {
+      return data.keys().hasAll(['customerId', 'date', 'destination', 'totalCharge', 'userId', 'createdAt'])
+        && data.customerId is string
+        && data.totalCharge is number
+        && data.userId == 'public-user-v1';
+    }
+
+    function isValidTenant(data) {
+      return data.keys().hasAll(['name', 'roomNo', 'rentAmount', 'userId'])
+        && data.name is string
+        && data.rentAmount is number
+        && data.userId == 'public-user-v1';
+    }
+
+    function isValidRentRecord(data) {
+      return data.keys().hasAll(['tenantId', 'month', 'amountPaid', 'status', 'userId'])
+        && data.tenantId is string
+        && data.amountPaid is number
+        && data.userId == 'public-user-v1';
+    }
+
+    function isValidInstallment(data) {
+      return data.keys().hasAll(['name', 'totalAmount', 'monthlyAmount', 'totalMonths', 'userId'])
+        && data.name is string
+        && data.totalAmount is number
+        && data.userId == 'public-user-v1';
+    }
+
+    function isValidInstallmentPayment(data) {
+      return data.keys().hasAll(['installmentId', 'month', 'amount', 'date', 'userId'])
+        && data.installmentId is string
+        && data.amount is number
+        && data.userId == 'public-user-v1';
+    }
+  }
+}

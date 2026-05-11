@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An income or expense entry",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "description": "The amount of the transaction"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"],
+          "description": "The type of transaction"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the transaction (e.g., Food, Travel, Salary)"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the transaction occurred"
+        },
+        "note": {
+          "type": "string",
+          "description": "Additional notes for the transaction"
+        },
+        "userId": {
+          "type": "string",
+          "description": "The UID of the user who created this transaction"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-side timestamp of creation"
+        }
+      },
+      "required": ["amount", "type", "category", "date", "userId", "createdAt"]
+    },
+    "Laborer": {
+      "title": "Laborer",
+      "description": "A field worker or employee",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "dailyRate": { "type": "number" },
+        "userId": { "type": "string" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "dailyRate", "userId"]
+    },
+    "LaborRecord": {
+      "title": "LaborRecord",
+      "description": "Daily record for a laborer including attendance, hours, and payments",
+      "type": "object",
+      "properties": {
+        "laborerId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "isPresent": { "type": "boolean" },
+        "hours": { "type": "number" },
+        "overtime": { "type": "number" },
+        "payment": { "type": "number" },
+        "note": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["laborerId", "date", "userId", "createdAt"]
+    },
+    "RentalCustomer": {
+      "title": "RentalCustomer",
+      "description": "A customer for car rental",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phone": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "userId"]
+    },
+    "RentalTrip": {
+      "title": "RentalTrip",
+      "description": "A trip record for car rental",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "date": { "type": "string" },
+        "destination": { "type": "string" },
+        "distance": { "type": "string" },
+        "duration": { "type": "string" },
+        "totalCharge": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerId", "date", "destination", "totalCharge", "userId", "createdAt"]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "A house tenant",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "roomNo": { "type": "string" },
+        "rentAmount": { "type": "number" },
+        "userId": { "type": "string" },
+        "joinedDate": { "type": "string", "format": "date" }
+      },
+      "required": ["name", "roomNo", "rentAmount", "userId"]
+    },
+    "RentRecord": {
+      "title": "RentRecord",
+      "description": "Rent payment history",
+      "type": "object",
+      "properties": {
+        "tenantId": { "type": "string" },
+        "month": { "type": "string" },
+        "amountPaid": { "type": "number" },
+        "status": { "type": "string", "enum": ["paid", "partial", "pending"] },
+        "userId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tenantId", "month", "amountPaid", "userId"]
+    },
+    "Installment": {
+      "title": "Installment",
+      "description": "A purchase or debt with installments",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "monthlyAmount": { "type": "number" },
+        "totalMonths": { "type": "number" },
+        "userId": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "completed"] }
+      },
+      "required": ["name", "totalAmount", "monthlyAmount", "totalMonths", "userId"]
+    },
+    "InstallmentPayment": {
+      "title": "InstallmentPayment",
+      "description": "Payment record for an installment",
+      "type": "object",
+      "properties": {
+        "installmentId": { "type": "string" },
+        "month": { "type": "string" },
+        "amount": { "type": "number" },
+        "date": { "type": "string" },
+        "userId": { "type": "string" }
+      },
+      "required": ["installmentId", "month", "amount", "date", "userId"]
+    }
+  },
+  "firestore": {
+    "transactions": {
+      "schema": "Transaction",
+      "description": "Collection of all income and expense transactions"
+    },
+    "laborers": {
+      "schema": "Laborer",
+      "description": "Collection of laborers for project management"
+    },
+    "labor_records": {
+      "schema": "LaborRecord",
+      "description": "History of work and payments for laborers"
+    },
+    "rental_customers": {
+      "schema": "RentalCustomer",
+      "description": "Customers for car rental service"
+    },
+    "rental_trips": {
+      "schema": "RentalTrip",
+      "description": "Trips recorded for car rental"
+    },
+    "tenants": {
+      "schema": "Tenant",
+      "description": "House rental tenants"
+    },
+    "rent_records": {
+      "schema": "RentRecord",
+      "description": "Rent payment records"
+    },
+    "installments": {
+      "schema": "Installment",
+      "description": "Debt or project installments"
+    },
+    "installment_payments": {
+      "schema": "InstallmentPayment",
+      "description": "Payments made towards installments"
+    }
+  }
+}
